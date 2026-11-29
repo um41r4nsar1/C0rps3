@@ -1,92 +1,178 @@
 # C0rps3 — The Intelligence Tool
 
-An interactive, modular **Open Source Intelligence (OSINT) REPL** framework built in Python for reconnaissance, footprinting, identity investigation, and infrastructure mapping.
+An interactive, modular OSINT (Open-Source Intelligence) toolkit and terminal GUI built with Python, **Rich**, and **prompt_toolkit**.
+
+C0rps3 combines passive network reconnaissance, identity & email enumeration, web fingerprinting, media/file forensics, and automated deep-recon pipelines into an interactive REPL (with history, tab completion, and live session tracking) as well as a one-shot CLI.
 
 ---
 
-## ⚡ Key Features
+## Features
 
-* **Interactive REPL Environment:** Clean command-line interface with persistent session handling and input parsing.
-* **Network & Infrastructure Reconnaissance:**
-  * **Shodan Integration:** Query host banners, exposed services, and known vulnerabilities.
-  * **DNS Records:** Query `A`, `AAAA`, `MX`, `NS`, and `TXT` records.
-  * **WHOIS & IP Geolocation:** Perform RDAP lookups and trace IP origin (city, country, ISP).
-* **Identity & People OSINT:**
-  * **Username Hunting:** Multi-platform username enumeration.
-  * **Breach Intelligence:** Check email accounts against HaveIBeenPwned breach databases.
-  * **Phone Intelligence:** Parse, validate, and extract carrier/regional metadata from phone numbers.
-* **Web & Media Analysis:**
-  * **EXIF Extraction:** Pull metadata, device info, and GPS coordinates from images.
-  * **Web Recon:** Inspect HTTP headers and perform fast link/metadata web scraping.
-  * **Paste Search:** Search public paste sites for leaked intelligence.
-* **Social & Deep Lookups:**
-  * **Twitter/X Lookup:** Query user profile data via API.
-  * **Reverse Geocoding:** Convert raw coordinates `(lat, lon)` into addresses.
-  * **Aggregated OSINT (`deep`):** Cross-correlate multiple intelligence modules across IP, domain, username, email, or phone targets.
+- **Rich Terminal GUI & Interactive REPL**
+  - Startup dashboard displaying session status, active target, findings count, and API key readiness.
+  - Persistent command history (`.c0rps3_history`), history autosuggestions, nested `Tab` autocompletion (including file paths for `exif` / `hash`), and a live bottom status bar.
+  - Automatic fallback to standard `input()` when running non-interactively, plus one-shot CLI execution (`python main.py <command> ...`).
+- **Session Tracking & Dossier Export**
+  - Every lookup automatically records structured findings in the active investigation session.
+  - Export complete investigation dossiers to **JSON**, **Markdown**, or a styled **HTML** report (`reports/`).
+- **Free-First OSINT Coverage + Optional API Enrichment**
+  - Most modules work out of the box with zero API keys (DNS/RDAP/crt.sh/TLS, Shodan InternetDB, concurrent 28-site username scan, 13-service email account enumeration, GitHub/Reddit OSINT, Wayback Machine, MalwareBazaar, EXIF + GPS decoding).
+  - Optional keys in `.env` unlock Shodan host/search, HaveIBeenPwned breach history, Twitter/X API v2, and VirusTotal file hash lookups.
 
 ---
 
-## 📋 Available Commands
+## Project Structure
 
-| Command | Usage | Description |
-| :--- | :--- | :--- |
-| `help` | `help` | Display the interactive command list |
-| `clear` | `clear` | Clear terminal screen |
-| `about` | `about` | View tool version, mode, and configuration info |
-| `shodan` | `shodan host <ip>`<br>`shodan search <query>` | Query Shodan for host intelligence and vulnerabilities |
-| `dns` | `dns <domain>` | Retrieve domain DNS records (A/AAAA/MX/NS/TXT) |
-| `whois` | `whois <target>` | Perform RDAP / WHOIS lookups for domains or IP addresses |
-| `geo` | `geo <ip>` | Lookup IP geolocation, ISP, and organization data |
-| `user` | `user <username>` | Enumerate usernames across web platforms |
-| `email` | `email <addr>` | Perform HaveIBeenPwned breach lookups |
-| `phone` | `phone <number>` | Parse phone numbers for carrier, region, and validity |
-| `exif` | `exif <image_path>` | Extract EXIF metadata and geolocation from images |
-| `headers`| `headers <url>` | Inspect HTTP/HTTPS response headers |
-| `scrape` | `scrape <url>` | Extract page title, meta tags, and outbound links |
-| `paste` | `paste <query>` | Search public paste sites for keywords/indicators |
-| `twitter`| `twitter <handle>` | Lookup Twitter/X user profile data |
-| `reverse`| `reverse <lat,lon>`| Reverse-geocode latitude and longitude coordinates |
-| `deep` | `deep <type> <target>` | Run aggregated multi-module lookups (`ip`, `domain`, `user`, `email`, `phone`) |
-| `exit` / `quit` | `exit` | Terminate the REPL session |
+```text
+C0rps3/
+├── main.py                # REPL & one-shot CLI entrypoint
+├── requirements.txt       # Python dependencies
+├── .env.example           # Optional API key template
+├── osint/
+│   ├── config.py          # .env loader & API key status
+│   ├── network.py         # DNS, WHOIS/RDAP, IP geo, crt.sh subdomains, TLS/SSL
+│   ├── shodan_recon.py    # Shodan InternetDB (free) & Shodan API host/search/info
+│   ├── people.py          # Username scan, email intelligence, phone forensics
+│   ├── email_enum.py      # Concurrent connected-account enumeration for emails
+│   ├── social.py          # GitHub, Reddit, Twitter/X, reverse geocoding
+│   ├── web.py             # HTTP security header audit, scraping/IOCs, tech, Wayback, paste
+│   ├── media.py           # EXIF/GPS decoder, file hashing, MalwareBazaar & VT
+│   └── deep.py            # Auto-classified & typed deep recon pipelines
+├── utils/
+│   ├── output.py          # Rich theme, tables, panels, trees, spinners, progress bars
+│   ├── tui.py             # Dashboard banner, categorized help, prompt_toolkit setup
+│   └── session.py         # Investigation session manager & JSON/MD/HTML exporters
+└── tests/
+    └── test_c0rps3.py     # Unit & CLI smoke tests
+```
 
 ---
 
-## 🚀 Installation & Setup
+## Installation
 
-### Prerequisites
-* Python 3.9+
-* Active API keys for extended features (e.g., Shodan, Twitter Bearer Token, HaveIBeenPwned)
+1. **Clone or open the repository** and create a virtual environment (Python 3.10+ recommended):
 
-### 1. Clone the Repository
 ```bash
-git clone https://github.com/um41r4nsar1/C0rps3.git
-cd C0rps3/C0rps3
+python -m venv .venv
+```
 
-## Step 2: Set Up a Virtual Environment (Recommended)
+2. **Activate the virtual environment**:
 
-# Linux/macOS
-python3 -m venv venv
-source venv/bin/activate
+- **Windows (PowerShell):**
+  ```powershell
+  .\.venv\Scripts\Activate.ps1
+  ```
+- **Linux / macOS:**
+  ```bash
+  source .venv/bin/activate
+  ```
 
-# Windows
-python -m venv venv
-venv\Scripts\activate
+3. **Install dependencies:**
 
-##Step 3: Install Dependencies
+```bash
 pip install -r requirements.txt
+```
 
-##Step 4: Configure API Keys and Environment Variables
-Copy the example .env file to create your local .env:
+4. **Configure optional API keys (optional):**
 
-
+```bash
 cp .env.example .env
+```
 
-Open .env in your preferred editor and configure your API tokens:
+Edit `.env` to add any optional keys:
 
-SHODAN_API_KEY=your_shodan_key_here
-TWITTER_BEARER=your_twitter_bearer_token_here
-HIBP_API_KEY=your_hibp_key_here
+| Variable | Purpose | Free Alternative Built In? |
+| --- | --- | --- |
+| `SHODAN_API_KEY` | `shodan host`, `shodan search`, `shodan info` | Yes — `shodan internetdb <ip>` requires no key |
+| `HIBP_API_KEY` | HaveIBeenPwned breach lookup in `email` | Yes — DNS/Gravatar/GitHub/`emailenum` require no key |
+| `TWITTER_BEARER` | `twitter <handle>` (X API v2) | — |
+| `VT_API_KEY` | VirusTotal enrichment in `hash` | Yes — MalwareBazaar (`abuse.ch`) requires no key |
 
-##Step 5: Launch C0rps3
+You can check key status or reload `.env` inside the REPL anytime with `keys` or `keys reload`.
 
+---
+
+## Usage
+
+### Interactive Mode
+
+```bash
 python main.py
+```
+
+### One-Shot CLI Mode
+
+```bash
+python main.py --help
+python main.py --version
+python main.py dns example.com
+python main.py deep auto 8.8.8.8
+python main.py emailenum alice@example.com --all
+```
+
+---
+
+## Command Reference
+
+### Core & Dossier
+| Command | Description |
+| --- | --- |
+| `help` / `?` | Display categorized command reference |
+| `about` | Show version, UI engine, and session metadata |
+| `keys [reload]` | Check API key readiness or reload `.env` |
+| `target [val\|clear]` | View, set, or clear the active investigation target |
+| `session [clear]` | View recorded findings or reset the current session |
+| `export <json\|md\|html> [path]` | Export session findings to JSON, Markdown, or HTML |
+| `clear` / `cls` | Clear terminal and redraw dashboard |
+| `exit` / `quit` / `q` | Exit C0rps3 |
+
+### Network & Infrastructure
+| Command | Description |
+| --- | --- |
+| `dns <domain\|ip>` | Query `A`, `AAAA`, `CNAME`, `MX`, `NS`, `TXT`, `SOA`, `CAA`, `_dmarc`, SPF, or reverse `PTR` |
+| `whois <domain\|ip>` | Domain RDAP or IPv4/IPv6 WHOIS & ASN lookup |
+| `geo <ip\|domain>` | Geolocation, ASN, reverse DNS, and proxy/VPN/hosting flags |
+| `subdomains <domain>` | Passive subdomain discovery via Certificate Transparency (`crt.sh`) |
+| `ssl <domain[:port]>` | Live TLS/SSL certificate, cipher, SANs, and expiry countdown |
+| `shodan internetdb <ip>` | Free Shodan ports, hostnames, tags, CPEs, and CVEs (no key needed) |
+| `shodan host <ip>` | Detailed Shodan host banners and CVEs (`SHODAN_API_KEY`) |
+| `shodan search <query>` | Search Shodan index (`SHODAN_API_KEY`) |
+| `shodan info` | View Shodan API plan and remaining credits |
+
+### Identity & Social
+| Command | Description |
+| --- | --- |
+| `user <username> [--all]` | Concurrent username enumeration across 28 platforms |
+| `email <addr> [--all] [--no-enum]` | Email syntax, MX/SPF/DMARC, disposable check, Gravatar, connected accounts, and HIBP |
+| `emailenum <addr> [--all]` | Concurrent connected-account enumeration across 13 public services (GitHub, Gravatar, Twitter/X, WordPress.com, Spotify, Snapchat, Chess.com, Duolingo, LastPass, ProtonMail PGP, OpenPGP, Ubuntu Keyserver) |
+| `phone <number>` | E.164/international/national/RFC3966 formatting, country, carrier, line type, and timezones |
+| `github <username>` | Public GitHub profile, repositories, and non-noreply commit emails |
+| `reddit <username>` | Public Reddit profile, karma, and metadata |
+| `twitter <handle>` | Twitter/X v2 user lookup (`TWITTER_BEARER`) |
+
+### Web, Media & Aggregation
+| Command | Description |
+| --- | --- |
+| `headers <url>` | HTTP response headers + 6-point security header audit (`HSTS`, `CSP`, `XFO`, `XCTO`, `Referrer-Policy`, `Permissions-Policy`) |
+| `scrape <url>` | Page title, meta/OG tags, links, emails, social URLs, scripts, forms, `robots.txt`, and `security.txt` |
+| `tech <url>` | Fingerprint web server, CDN/WAF, CMS, and frontend/backend frameworks |
+| `wayback <url\|domain>` | Internet Archive Wayback Machine snapshots & CDX archived URLs |
+| `paste <query>` | Public paste search via `psbdmp.ws` |
+| `exif <image_path>` | File hashes, magic type, EXIF metadata, and GPS DMS-to-decimal decoding with map links |
+| `hash <file\|hash>` | Compute MD5/SHA-1/SHA-256/SHA-512, detect file magic, and query MalwareBazaar (+ VirusTotal if configured) |
+| `reverse <lat,lon>` | Reverse geocode coordinates to a structured address and OSM link (also `geo reverse <lat,lon>`) |
+| `deep [type] <target>` | Run a full recon pipeline (`auto`, `ip`, `domain`, `user`, `email`, `phone`, `url`) |
+
+---
+
+## Running Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
+## Disclaimer
+
+This tool is intended strictly for authorized security assessments, threat intelligence, and educational OSINT research on public data sources. Always ensure you have proper authorization and comply with applicable laws and service terms.
