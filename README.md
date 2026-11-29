@@ -21,6 +21,21 @@ C0rps3 combines passive network reconnaissance, identity & email enumeration, we
 
 ---
 
+## What's New: v1.0.0 vs v2.0.0
+
+| Area | Old Version (`v1.0.0`) | New Version (`v2.0.0`) |
+| --- | --- | --- |
+| **Terminal UI & REPL** | Plain `input()` prompt with raw `colorama` text/tables; no command history or autocompletion; interactive REPL only | **Rich** + **prompt_toolkit** terminal GUI with startup status dashboard, persistent `.c0rps3_history`, `Tab` autocompletion (commands, subcommands & file paths), live bottom toolbar, spinners/progress bars, and one-shot CLI mode |
+| **Session & Export** | Print-only console output; no session tracking or file export | Automatic session finding recorder (`target`, `session`) with **JSON**, **Markdown**, and styled **HTML** dossier exports (`export`) |
+| **Config & Keys** | `.env` loaded once at startup; placeholder strings treated as configured keys | Placeholder filtering, `keys [reload]` command to inspect readiness or reload `.env` live, plus optional `VT_API_KEY` support |
+| **Network & Shodan** | `dns` (`A/AAAA/MX/NS/TXT`, affected by `dns` name shadowing bug), IPv4-only `whois`, basic `geo`, Shodan `host`/`search` requiring `SHODAN_API_KEY` | Fixed `dns` shadowing bug; added `CNAME/SOA/CAA/DMARC`, SPF check, & reverse `PTR`; IPv4 + IPv6 RDAP/WHOIS; domain-resolving `geo` with proxy/VPN/hosting flags; new `subdomains` (`crt.sh`) & `ssl` inspector; free `shodan internetdb` (no key) & `shodan info` |
+| **People & Email** | Sequential 10-site `user` lookup; `email` only worked with `HIBP_API_KEY`; basic `phone` info | Concurrent 28-site `user` scan (`--all` + progress bar); `email` runs MX/SPF/DMARC, disposable check, Gravatar & GitHub without keys (+ HIBP if set); new `emailenum` scanning 13 services for connected accounts; `phone` adds national/RFC3966 formats & timezones |
+| **Social & Geo** | `twitter` (bearer key) and `reverse` geocoding | Added free `github` (profile, repos & public commit emails) and `reddit` lookups; enriched `reverse` address breakdown + map link |
+| **Web & Media** | `headers` & `scrape` required `http(s)://` prefix; raw `exif` tags only; `paste` | Auto-normalizes URLs; `headers` adds 6-point security audit; `scrape` extracts emails/social links/`robots.txt`/`security.txt`; new `tech` fingerprinting & `wayback` archive lookup; `exif` decodes GPS DMS to decimal + map links & file hashes; new `hash` (MD5/SHA-1/SHA-256/SHA-512, magic type, MalwareBazaar & optional VT) |
+| **Deep Recon & Tests** | Typed `deep` (`ip`, `domain`, `user`, `email`, `phone`) only; no test suite | Added `deep auto <target>` auto-classification & `deep url`, integrated new free modules, and added a `unittest` suite (`tests/test_c0rps3.py`) |
+
+---
+
 ## Project Structure
 
 ```text
