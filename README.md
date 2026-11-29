@@ -33,6 +33,7 @@ C0rps3 combines passive network reconnaissance, identity & email enumeration, we
 | **Social & Geo** | `twitter` (bearer key) and `reverse` geocoding | Added free `github` (profile, repos & public commit emails) and `reddit` lookups; enriched `reverse` address breakdown + map link |
 | **Web & Media** | `headers` & `scrape` required `http(s)://` prefix; raw `exif` tags only; `paste` | Auto-normalizes URLs; `headers` adds 6-point security audit; `scrape` extracts emails/social links/`robots.txt`/`security.txt`; new `tech` fingerprinting & `wayback` archive lookup; `exif` decodes GPS DMS to decimal + map links & file hashes; new `hash` (MD5/SHA-1/SHA-256/SHA-512, magic type, MalwareBazaar & optional VT) |
 | **Deep Recon & Tests** | Typed `deep` (`ip`, `domain`, `user`, `email`, `phone`) only; no test suite | Added `deep auto <target>` auto-classification & `deep url`, integrated new free modules, and added a `unittest` suite (`tests/test_c0rps3.py`) |
+| **Kali Linux Launcher** | Launched manually via `python main.py` from repo folder | Added `corpse.c` launcher & installer registering the global `corpse` command and **Applications → 01 - Information Gathering → C0rps3** menu entry |
 
 ---
 
@@ -41,8 +42,10 @@ C0rps3 combines passive network reconnaissance, identity & email enumeration, we
 ```text
 C0rps3/
 ├── main.py                # REPL & one-shot CLI entrypoint
+├── corpse.c               # Kali Linux 'corpse' CLI launcher & .desktop menu installer
 ├── requirements.txt       # Python dependencies
 ├── .env.example           # Optional API key template
+├── example.md             # Practical REPL & CLI usage examples
 ├── osint/
 │   ├── config.py          # .env loader & API key status
 │   ├── network.py         # DNS, WHOIS/RDAP, IP geo, crt.sh subdomains, TLS/SSL
@@ -105,6 +108,31 @@ Edit `.env` to add any optional keys:
 
 You can check key status or reload `.env` inside the REPL anytime with `keys` or `keys reload`.
 
+### Kali Linux Menu & `corpse` Command Setup (`corpse.c`)
+
+Compile and install the C launcher to register the global `corpse` CLI command and add **C0rps3** under **Applications → 01 - Information Gathering** in Kali's menu:
+
+```bash
+gcc -O2 -Wall -Wextra -o corpse corpse.c
+
+# System-wide install (/usr/local/bin/corpse + /usr/share/applications/corpse.desktop)
+sudo ./corpse --install
+
+# Or user-local install without root (~/.local/bin/corpse + ~/.local/share/applications/corpse.desktop)
+./corpse --install-user
+```
+
+Once installed, run from any directory:
+```bash
+corpse
+corpse dns example.com
+```
+
+To uninstall:
+```bash
+sudo ./corpse --uninstall        # or: ./corpse --uninstall-user
+```
+
 ---
 
 ## Usage
@@ -124,6 +152,8 @@ python main.py dns example.com
 python main.py deep auto 8.8.8.8
 python main.py emailenum alice@example.com --all
 ```
+
+For full walkthroughs and command recipes, see [example.md](example.md).
 
 ---
 
