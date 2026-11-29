@@ -19,7 +19,8 @@
  *     corpse --help
  *     corpse dns example.com
  */
-#define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE
+#define _XOPEN_SOURCE 700
 
 #include <errno.h>
 #include <limits.h>
@@ -209,7 +210,8 @@ static int write_desktop_entry(const char *desktop_path, const char *exec_path) 
 static void refresh_desktop_menu(const char *apps_dir) {
     char cmd[PATH_MAX + 128];
     snprintf(cmd, sizeof(cmd), "update-desktop-database '%s' >/dev/null 2>&1", apps_dir);
-    (void)system(cmd);
+    int rc = system(cmd);
+    (void)rc;
 }
 
 static int do_install(int user_mode, const char *explicit_dir) {
@@ -246,10 +248,10 @@ static int do_install(int user_mode, const char *explicit_dir) {
     }
     self_exe[exe_len] = '\0';
 
-    char bin_dst[PATH_MAX];
-    char desktop_dst[PATH_MAX];
+    char bin_dst[PATH_MAX + 32];
+    char desktop_dst[PATH_MAX + 32];
     char apps_dir[PATH_MAX];
-    char conf_dst[PATH_MAX];
+    char conf_dst[PATH_MAX + 32];
 
     if (user_mode) {
         const char *home = getenv("HOME");
@@ -359,11 +361,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    char main_py[PATH_MAX];
+    char main_py[PATH_MAX + 16];
     snprintf(main_py, sizeof(main_py), "%s/main.py", project_dir);
 
-    char venv_py3[PATH_MAX];
-    char venv_py[PATH_MAX];
+    char venv_py3[PATH_MAX + 32];
+    char venv_py[PATH_MAX + 32];
     const char *python_bin = "python3";
     snprintf(venv_py3, sizeof(venv_py3), "%s/.venv/bin/python3", project_dir);
     snprintf(venv_py, sizeof(venv_py), "%s/.venv/bin/python", project_dir);
